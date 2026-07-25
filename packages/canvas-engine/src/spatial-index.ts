@@ -35,9 +35,9 @@ export class SpatialGrid {
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
     const keys: CellKey[] = [];
 
-    for (let cx = minCellX; cx <= maxCellX; cx++) {
-      for (let cy = minCellY; cy <= maxCellY; cy++) {
-        const key = cellKey(cx, cy);
+    for (let cellColumnIndex = minCellX; cellColumnIndex <= maxCellX; cellColumnIndex++) {
+      for (let cellRowIndex = minCellY; cellRowIndex <= maxCellY; cellRowIndex++) {
+        const key = cellKey(cellColumnIndex, cellRowIndex);
         keys.push(key);
 
         let cell = this.cells.get(key);
@@ -74,10 +74,10 @@ export class SpatialGrid {
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
     const found = new Set<string>();
 
-    for (let cx = minCellX; cx <= maxCellX; cx++) {
-      for (let cy = minCellY; cy <= maxCellY; cy++) {
-        const cell = this.cells.get(cellKey(cx, cy));
-        cell?.forEach((id) => found.add(id));
+    for (let cellColumnIndex = minCellX; cellColumnIndex <= maxCellX; cellColumnIndex++) {
+      for (let cellRowIndex = minCellY; cellRowIndex <= maxCellY; cellRowIndex++) {
+        const cell = this.cells.get(cellKey(cellColumnIndex, cellRowIndex));
+        cell?.forEach((objectId) => found.add(objectId));
       }
     }
 
