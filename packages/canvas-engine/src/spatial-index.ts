@@ -3,10 +3,12 @@ import { getObjectBounds, type Bounds } from './viewport';
 
 type CellKey = string;
 
+// Creates a unique string key for a cell coordinate.
 function cellKey(cellX: number, cellY: number): CellKey {
   return `${cellX},${cellY}`;
 }
 
+// Finds the range of cells a bounding box spans.
 function cellRange(bounds: Bounds, cellSize: number) {
   return {
     minCellX: Math.floor(bounds.minX / cellSize),
@@ -16,6 +18,8 @@ function cellRange(bounds: Bounds, cellSize: number) {
   };
 }
 
+// Uniform grid spatial index for hit-testing. Divides world into square cells;
+// objects can span multiple cells. Fast query(bounds) without re-measuring object positions.
 export class SpatialGrid {
   private cellSize: number;
   private cells = new Map<CellKey, Set<string>>();
@@ -25,6 +29,7 @@ export class SpatialGrid {
     this.cellSize = cellSize;
   }
 
+  // Adds an object to all cells it overlaps. Objects can span multiple cells.
   insert(object: CanvasObject): void {
     const bounds = getObjectBounds(object.transform);
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
@@ -47,6 +52,7 @@ export class SpatialGrid {
     this.objectCells.set(object.id, keys);
   }
 
+  // Removes an object from the index (typically after deletion or when moving out of view).
   remove(id: string): void {
     const keys = this.objectCells.get(id);
     if (!keys) return;
@@ -62,6 +68,8 @@ export class SpatialGrid {
     this.objectCells.delete(id);
   }
 
+  // Returns all object ids overlapping the query bounds (e.g., selection rect or hit-test).
+  // Fast: O(w*h) in cell count, not in total object count.
   query(bounds: Bounds): string[] {
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
     const found = new Set<string>();
