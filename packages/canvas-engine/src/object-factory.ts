@@ -10,9 +10,9 @@ import type {
 import type Konva from 'konva';
 
 // Extracts common transform/positioning fields; each type-specific builder extends this.
-function baseConfig(id: string, transform: Transform): Konva.NodeConfig {
+function baseConfig(objectId: string, transform: Transform): Konva.NodeConfig {
   return {
-    id,
+    id: objectId,
     x: transform.x,
     y: transform.y,
     rotation: transform.rotation,

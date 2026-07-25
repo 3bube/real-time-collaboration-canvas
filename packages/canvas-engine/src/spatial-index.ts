@@ -30,7 +30,7 @@ export class SpatialGrid {
   }
 
   // Adds an object to all cells it overlaps. Objects can span multiple cells.
-  insert(object: CanvasObject): void {
+  insertObject(object: CanvasObject): void {
     const bounds = getObjectBounds(object.transform);
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
     const keys: CellKey[] = [];
@@ -53,24 +53,24 @@ export class SpatialGrid {
   }
 
   // Removes an object from the index (typically after deletion or when moving out of view).
-  remove(id: string): void {
-    const keys = this.objectCells.get(id);
+  removeObject(objectId: string): void {
+    const keys = this.objectCells.get(objectId);
     if (!keys) return;
 
     for (const key of keys) {
       const cell = this.cells.get(key);
-      cell?.delete(id);
+      cell?.delete(objectId);
       if (cell && cell.size === 0) {
         this.cells.delete(key);
       }
     }
 
-    this.objectCells.delete(id);
+    this.objectCells.delete(objectId);
   }
 
   // Returns all object ids overlapping the query bounds (e.g., selection rect or hit-test).
   // Fast: O(w*h) in cell count, not in total object count.
-  query(bounds: Bounds): string[] {
+  queryObjectsInBounds(bounds: Bounds): string[] {
     const { minCellX, minCellY, maxCellX, maxCellY } = cellRange(bounds, this.cellSize);
     const found = new Set<string>();
 
