@@ -40,8 +40,16 @@ function initialsOf(name: string): string {
 // renders, so the preview can never visually drift from the real thing.
 export default function JoinLivePreview({ displayName, color, avatarSeed }: JoinLivePreviewProps) {
   const [cursorPoint, setCursorPoint] = useState<Point>(CENTER_POINT);
+  // While hovering, the real mouse drives the cursor instead of the ambient
+  // drift below — same "your cursor, live" moment as the landing hero
+  // preview (see LiveBoardPreview.tsx's onMouseMove), just without a
+  // physics field to drive: this is a preview of your own cursor, not
+  // something that pushes other objects around.
+  const [isHovering, setIsHovering] = useState(false);
 
   useEffect(() => {
+    if (isHovering) return;
+
     const interval = setInterval(() => {
       setCursorPoint({
         x: CENTER_POINT.x + (Math.random() - 0.5) * DRIFT_RANGE_PX,
@@ -49,12 +57,22 @@ export default function JoinLivePreview({ displayName, color, avatarSeed }: Join
       });
     }, DRIFT_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, []);
+  }, [isHovering]);
+
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setCursorPoint({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+  };
 
   const name = displayName.trim() || "Guest";
 
   return (
-    <div className="relative w-full h-full min-h-96 rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-low">
+    <div
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setIsHovering(false)}
+      className="relative w-full h-full min-h-96 rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-low cursor-none"
+    >
       <div className="absolute inset-0 grid-bg-dotted opacity-40" />
 
       {AMBIENT_STICKIES.map((sticky) => (
