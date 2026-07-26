@@ -1,0 +1,115 @@
+// Prisma schema — single source of truth for the database.
+// All models map 1:1 to the Zod schemas in packages/shared-types.
+// Migrations: run `bun run db:migrate:dev` from packages/db.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users ────────────────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id                       // "guest_<uuid>"
+  username  String
+  isGuest   Boolean  @default(true)            @map("is_guest")
+  color     String?                            // presence colour
+  avatarSeed String?                           @map("avatar_seed")
+  createdAt DateTime @default(now())           @map("created_at")
+
+  // relations
+  ownedRooms   Room[]       @relation("RoomOwner")
+  memberships  RoomMember[]
+  assets       Asset[]
+
+  @@map("users")
+}
+
+// ─── Rooms ────────────────────────────────────────────────────────────────────
+
+model Room {
+  id        String   @id                       // nanoid slug
+  name      String
+  createdBy String                             @map("created_by")
+  createdAt DateTime @default(now())           @map("created_at")
+
+  // relations
+  owner     User           @relation("RoomOwner", fields: [createdBy], references: [id])
+  members   RoomMember[]
+  document  CanvasDocument?
+  assets    Asset[]
+
+  @@map("rooms")
+}
+
+model RoomMember {
+  roomId     String   @map("room_id")
+  userId     String   @map("user_id")
+  role       MemberRole
+  joinedAt   DateTime @default(now()) @map("joined_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId],  references: [id])
+
+  @@id([roomId, userId])
+  @@map("room_members")
+}
+
+enum MemberRole {
+  owner
+  member
+}
+
+// ─── Canvas document ──────────────────────────────────────────────────────────
+
+// Stores the serialised Yjs Y.Doc binary for a room.
+// Hocuspocus's onLoadDocument/onStoreDocument hooks read and write this.
+model CanvasDocument {
+  roomId    String   @id     @map("room_id")
+  doc       Bytes                              // Y.encodeStateAsUpdate(ydoc)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@map("canvas_documents")
+}
+
+// ─── Assets ───────────────────────────────────────────────────────────────────
+
+model Asset {
+  id         String    @id
+  roomId     String    @map("room_id")
+  type       AssetType
+  url        String
+  mimeType   String    @map("mime_type")
+  sizeBytes  Int       @map("size_bytes")
+  uploadedBy String    @map("uploaded_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  room       Room @relation(fields: [roomId],     references: [id], onDelete: Cascade)
+  uploader   User @relation(fields: [uploadedBy], references: [id])
+
+  @@map("assets")
+}
+
+enum AssetType {
+  image
+  audio
+}
+
+// ─── Invite tokens ────────────────────────────────────────────────────────────
+
+model InviteToken {
+  token     String   @id                      // nanoid
+  roomId    String   @map("room_id")
+  createdBy String   @map("created_by")
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+
+  @@map("invite_tokens")
+}

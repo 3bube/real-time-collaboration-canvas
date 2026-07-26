@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 export const RoomSchema = z.object({
   id: z.string(),
-  slug: z.string(),
   name: z.string(),
   createdBy: z.string(),
   createdAt: z.string().datetime(),

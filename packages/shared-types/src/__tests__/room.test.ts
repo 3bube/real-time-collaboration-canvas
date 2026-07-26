@@ -4,7 +4,6 @@ describe('RoomSchema', () => {
   it('accepts a valid room', () => {
     const result = RoomSchema.safeParse({
       id: 'room_1',
-      slug: 'abc123',
       name: 'My Room',
       createdBy: 'user_1',
       createdAt: '2026-07-25T00:00:00.000Z',
@@ -13,10 +12,9 @@ describe('RoomSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects a room missing a slug', () => {
+  it('rejects a room missing a name', () => {
     const result = RoomSchema.safeParse({
       id: 'room_1',
-      name: 'My Room',
       createdBy: 'user_1',
       createdAt: '2026-07-25T00:00:00.000Z',
     });
