@@ -1,16 +1,10 @@
 import { Router, type Router as RouterType } from 'express';
-import { z } from 'zod';
 import { nanoid } from 'nanoid';
 import { ApiResponse } from '@real-time-collab-canvas/api-response';
 import { signToken, verifyToken } from '../lib/jwt';
+import { CreateSessionSchema } from '../schemas/session';
 
 export const sessionRouter: RouterType = Router();
-
-const CreateSessionSchema = z.object({
-  username:   z.string().min(1).max(64).trim(),
-  color:      z.string().optional(),
-  avatarSeed: z.string().optional(),
-});
 
 /**
  * @swagger
