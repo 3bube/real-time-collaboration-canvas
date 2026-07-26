@@ -11,11 +11,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev:web": "npm run dev -w apps/web",
-    "dev:collab": "npm run dev -w apps/collab-server",
-    "build": "npm run build --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "dev:web": "bun run --filter=web dev",
+    "dev:auth": "bun run --filter=@real-time-collab-canvas/auth-service dev",
+    "dev:gateway": "bun run --filter=@real-time-collab-canvas/api-gateway dev",
+    "dev:collab": "bun run --filter=@real-time-collab-canvas/collab-server dev",
+    "build": "bun run --workspaces build",
+    "lint": "bun run --workspaces lint",
+    "test": "bun run --workspaces test",
     "format": "prettier --write ."
   },
   "devDependencies": {
