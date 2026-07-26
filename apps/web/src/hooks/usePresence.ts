@@ -12,6 +12,7 @@ export interface UserPresence {
   cursorX: number;
   cursorY: number;
   color: string;
+  colorName: PresenceColorName;
 }
 
 export interface CurrentUserPresence {
@@ -55,6 +56,7 @@ export function usePresence(
           cursorX: cursor.cursorX,
           cursorY: cursor.cursorY,
           color: PRESENCE_COLOR_HEX[cursor.color],
+          colorName: cursor.color,
         });
       });
       setPresentUsers(others);

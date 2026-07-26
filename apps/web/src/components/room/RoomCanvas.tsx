@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { z } from 'zod';
 import { CanvasObjectSchema, type CanvasObject, type ShapeKind, type Transform } from '@real-time-collab-canvas/shared-types';
 import { screenToWorld, type Point } from '@real-time-collab-canvas/canvas-engine';
-import TopBar from './TopBar';
+import TopBar, { type Collaborator } from './TopBar';
 import LayersPanel from './LayersPanel';
 import PropertyPanel from './PropertyPanel';
 import MobilePropertyPanel from './MobilePropertyPanel';
@@ -319,6 +319,21 @@ function RoomCanvasContent({
     username: currentUsername,
     color: currentUserColor as PresenceColorName,
   });
+
+  const presenceCollaborators: Collaborator[] = presentUsers.map((user) => ({
+    id: user.id,
+    name: user.name,
+    initials: user.name.slice(0, 2).toUpperCase(),
+    color: user.colorName,
+  }));
+
+  const realPresenceCursors: StressTestCursor[] = presentUsers.map((user) => ({
+    id: user.id,
+    name: user.name,
+    color: user.colorName,
+    worldPoint: { x: user.cursorX, y: user.cursorY },
+    draggedObjectId: null,
+  }));
 
   // CanvasStage owns the actual Konva nodes, so it's the one that registers
   // the function that mutates them directly each physics frame (bypassing
@@ -711,7 +726,7 @@ function RoomCanvasContent({
         boardName={boardName}
         tagline={roomId}
         zoomPercent={Math.round(viewport.scale * 100)}
-        collaborators={MOCK_COLLABORATORS}
+        collaborators={presenceCollaborators}
         currentUser={currentUser}
         onShare={() => setIsShareDialogOpen(true)}
         onRenameBoard={setBoardName}
@@ -809,7 +824,7 @@ function RoomCanvasContent({
           onEndDragObject={physics.endDrag}
           onPhysicsRendererReady={handlePhysicsRendererReady}
           onReady={handleCanvasReady}
-          presenceCursors={stressTestCursors}
+          presenceCursors={isStressTestMode ? stressTestCursors : realPresenceCursors}
           isExporting={isExporting}
           onStageReady={(stage) => {
             stageRef.current = stage;
