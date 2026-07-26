@@ -35,10 +35,10 @@ export default function JoinRoomView({ roomId }: JoinRoomViewProps) {
 
   return (
     <main className="flex items-center justify-center min-h-full px-6 py-10">
-      <div className="flex flex-col-reverse md:flex-row w-full max-w-3xl gap-8 items-stretch">
+      <div className="flex flex-col-reverse md:flex-row w-full max-w-5xl gap-8 items-stretch">
         <form
           onSubmit={handleSubmit}
-          className="flex-1 flex flex-col gap-6 bg-surface-container-lowest dark:bg-surface-container-low rounded-xl shadow-floating p-6"
+          className="flex-1 md:max-w-sm flex flex-col gap-6 bg-surface-container-lowest dark:bg-surface-container-low rounded-xl shadow-floating p-6"
         >
           <div
             className="h-1.5 w-12 rounded-full transition-colors duration-300"
@@ -81,7 +81,7 @@ export default function JoinRoomView({ roomId }: JoinRoomViewProps) {
           <p className="font-body-sm text-body-sm text-outline text-center">Anyone with the link can join</p>
         </form>
 
-        <div className="flex-1 md:flex-[1.05]">
+        <div className="flex-1 md:flex-[1.6]">
           <JoinLivePreview displayName={displayName} color={selectedColor} avatarSeed={selectedAvatarSeed} />
         </div>
       </div>

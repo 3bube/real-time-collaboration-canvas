@@ -51,7 +51,7 @@ export default function JoinLivePreview({ displayName, color, avatarSeed }: Join
   const name = displayName.trim() || "Guest";
 
   return (
-    <div className="relative w-full h-full min-h-72 rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-low">
+    <div className="relative w-full h-full min-h-96 rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container-low">
       <div className="absolute inset-0 grid-bg-dotted opacity-40" />
       {AMBIENT_STICKIES.map((sticky) => (
         <div key={sticky.className} className={`absolute rounded-sm shadow-md ${sticky.colorClassName} ${sticky.className}`} />
