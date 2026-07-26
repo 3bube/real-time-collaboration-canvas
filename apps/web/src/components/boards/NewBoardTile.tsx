@@ -10,7 +10,7 @@ export default function NewBoardTile({ onCreate }: NewBoardTileProps) {
     <button
       type="button"
       onClick={onCreate}
-      className="group relative aspect-[4/3] bg-surface-container-low border border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-primary-container hover:bg-surface-container transition-all duration-300"
+      className="group relative aspect-4/3 bg-surface-container-low border border-dashed border-outline-variant rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-primary-container hover:bg-surface-container transition-all duration-300"
     >
       <div className="w-12 h-12 rounded-full bg-primary-container/10 text-primary-container flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
         <span aria-hidden="true" className="material-symbols-outlined text-2xl">

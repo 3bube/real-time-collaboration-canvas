@@ -13,18 +13,21 @@ import { LOCAL_USER_AVATAR_URL } from "@/lib/constants";
 
 // Boards dashboard — a grid of the guest's boards, first tile always "New
 // board" (see docs/ui-brief.md Block 6, optional/roadmap Phase 5). MOCK_BOARDS
-// stands in for a real GET /api/rooms that doesn't exist yet, same "local
-// mock data" pattern as RoomCanvas's MOCK_COLLABORATORS.
+// seeds local state standing in for a real GET/PATCH/DELETE /api/rooms that
+// doesn't exist yet — rename/duplicate/delete only affect this session's own
+// list, same "local mutation stands in for a backend" pattern as
+// ShareDialog's AccessRoleMenu.
 export default function BoardsPage() {
   const router = useRouter();
+  const [boards, setBoards] = useState(MOCK_BOARDS);
   const [searchValue, setSearchValue] = useState("");
   const [viewMode, setViewMode] = useState<BoardsViewMode>("grid");
 
   const filteredBoards = useMemo(() => {
     const query = searchValue.trim().toLowerCase();
-    if (!query) return MOCK_BOARDS;
-    return MOCK_BOARDS.filter((board) => board.name.toLowerCase().includes(query));
-  }, [searchValue]);
+    if (!query) return boards;
+    return boards.filter((board) => board.name.toLowerCase().includes(query));
+  }, [boards, searchValue]);
 
   const handleCreateBoard = () => {
     router.push(`/room/${crypto.randomUUID()}`);
@@ -32,6 +35,38 @@ export default function BoardsPage() {
 
   const handleOpenBoard = (boardId: string) => {
     router.push(`/room/${boardId}`);
+  };
+
+  const handleCopyLink = (boardId: string) => {
+    navigator.clipboard.writeText(`${window.location.origin}/room/${boardId}`);
+  };
+
+  const handleRenameBoard = (boardId: string) => {
+    const board = boards.find((candidate) => candidate.id === boardId);
+    if (!board) return;
+
+    const nextName = window.prompt("Rename board", board.name)?.trim();
+    if (!nextName) return;
+
+    setBoards((current) => current.map((candidate) => (candidate.id === boardId ? { ...candidate, name: nextName } : candidate)));
+  };
+
+  const handleDuplicateBoard = (boardId: string) => {
+    setBoards((current) => {
+      const index = current.findIndex((candidate) => candidate.id === boardId);
+      if (index === -1) return current;
+
+      const duplicate = { ...current[index], id: crypto.randomUUID(), name: `${current[index].name} (Copy)` };
+      return [...current.slice(0, index + 1), duplicate, ...current.slice(index + 1)];
+    });
+  };
+
+  const handleDeleteBoard = (boardId: string) => {
+    const board = boards.find((candidate) => candidate.id === boardId);
+    if (!board) return;
+    if (!window.confirm(`Delete "${board.name}"? This can't be undone.`)) return;
+
+    setBoards((current) => current.filter((candidate) => candidate.id !== boardId));
   };
 
   return (
@@ -59,7 +94,7 @@ export default function BoardsPage() {
             <div>
               <h1 className="font-wordmark text-[24px] leading-tight font-bold text-on-surface mb-1">Recent Boards</h1>
               <p className="font-mono-value text-mono-value text-on-surface-variant">
-                {searchValue ? `${filteredBoards.length} matching workspaces` : `Viewing ${MOCK_BOARDS.length} active workspaces`}
+                {searchValue ? `${filteredBoards.length} matching workspaces` : `Viewing ${boards.length} active workspaces`}
               </p>
             </div>
             <ViewToggle mode={viewMode} onChangeMode={setViewMode} />
@@ -69,7 +104,15 @@ export default function BoardsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-12">
               <NewBoardTile onCreate={handleCreateBoard} />
               {filteredBoards.map((board) => (
-                <BoardCard key={board.id} board={board} onOpen={handleOpenBoard} />
+                <BoardCard
+                  key={board.id}
+                  board={board}
+                  onOpen={handleOpenBoard}
+                  onCopyLink={handleCopyLink}
+                  onRename={handleRenameBoard}
+                  onDuplicate={handleDuplicateBoard}
+                  onDelete={handleDeleteBoard}
+                />
               ))}
             </div>
           ) : (
