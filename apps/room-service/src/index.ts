@@ -1,5 +1,8 @@
 import 'express-async-errors';
 import express, {Application} from 'express';
+import swaggerUi from 'swagger-ui-express';
+import swaggerJsdoc from 'swagger-jsdoc';
+import { swaggerConfig } from './swagger';
 import { env } from './lib/env';
 import { logger } from './lib/logger';
 import { roomsRouter } from './routes/rooms';
@@ -9,6 +12,10 @@ import { errorHandler } from './middleware/error';
 
 const app: Application = express();
 app.use(express.json());
+
+// ── Swagger documentation ───────────────────────────────────────────────────
+const swaggerSpec = swaggerJsdoc(swaggerConfig);
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'room-service' }));
 app.use(roomsRouter);
