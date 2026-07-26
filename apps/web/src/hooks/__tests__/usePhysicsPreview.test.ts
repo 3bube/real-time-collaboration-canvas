@@ -111,6 +111,20 @@ describe("usePhysicsPreview", () => {
       expect(mockUpdateFieldOrigin).toHaveBeenCalledWith({ x: 100, y: 50 });
     });
 
+    it("re-asserts attract field mode on every updateUserFieldOrigin call, not just on hover-enter", () => {
+      // Guards against the shared simulation having been torn down (see
+      // usePhysicsMode's idle-teardown, triggered by Sarah's own script)
+      // between a single startUserField call and a later mouse move —
+      // updateFieldOrigin alone is a no-op once that's happened.
+      const { result } = renderHook(() => usePhysicsPreview());
+
+      act(() => result.current.updateUserFieldOrigin({ x: 10, y: 10 }));
+      act(() => result.current.updateUserFieldOrigin({ x: 20, y: 20 }));
+
+      expect(mockStartFieldMode).toHaveBeenCalledTimes(2);
+      expect(mockStartFieldMode).toHaveBeenCalledWith("attract");
+    });
+
     it("stops field mode via stopUserField", () => {
       const { result } = renderHook(() => usePhysicsPreview());
 

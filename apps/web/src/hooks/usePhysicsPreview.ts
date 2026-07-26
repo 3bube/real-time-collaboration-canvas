@@ -108,7 +108,21 @@ export function usePhysicsPreview(): UsePhysicsPreviewResult {
   const { beginDrag, updateDragPosition, endDrag, startFieldMode, updateFieldOrigin, stopFieldMode } = physics;
 
   const startUserField = useCallback(() => startFieldMode("attract"), [startFieldMode]);
-  const updateUserFieldOrigin = useCallback((origin: Point) => updateFieldOrigin(origin), [updateFieldOrigin]);
+  // Re-asserts field mode on every call, not just once on hover-enter: the
+  // shared simulation can be torn down between Sarah's own script actions
+  // (usePhysicsMode destroys it after MAX_SIMULATION_DURATION_MS of no
+  // drag/field activity — Sarah's "traveling" phases can hit that idle
+  // window), which wipes the field state a single startUserField call set
+  // up. updateFieldOrigin alone is a no-op once that's happened; re-calling
+  // startFieldMode first (safe/idempotent per its own doc comment) makes
+  // this self-healing instead of depending on exact hover-enter timing.
+  const updateUserFieldOrigin = useCallback(
+    (origin: Point) => {
+      startFieldMode("attract");
+      updateFieldOrigin(origin);
+    },
+    [startFieldMode, updateFieldOrigin]
+  );
   const stopUserField = useCallback(() => stopFieldMode(), [stopFieldMode]);
 
   useEffect(() => {
