@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import { Router, type Router as RouterType } from 'express';
 import { z } from 'zod';
 import { nanoid } from 'nanoid';
 import { signToken, verifyToken } from '../lib/jwt';
 
-export const sessionRouter = Router();
+export const sessionRouter: RouterType = Router();
 
 const CreateSessionSchema = z.object({
   username:   z.string().min(1).max(64).trim(),
