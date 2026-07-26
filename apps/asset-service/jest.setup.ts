@@ -1,0 +1,10 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'test-secret-please-use-at-least-32-characters';
+process.env.PORT = '3012';
+process.env.S3_ENDPOINT = 'http://localhost:9000';
+process.env.S3_REGION = 'us-east-1';
+process.env.S3_ACCESS_KEY = 'test-access-key';
+process.env.S3_SECRET_KEY = 'test-secret-key';
+process.env.S3_BUCKET = 'collab-canvas-assets-test';
+process.env.S3_PUBLIC_URL = 'http://localhost:9000';
+process.env.LOG_LEVEL = 'fatal';
