@@ -16,10 +16,15 @@
     "dev:gateway": "bun run --filter=@real-time-collab-canvas/api-gateway dev",
     "dev:room": "bun run --filter=@real-time-collab-canvas/room-service dev",
     "dev:collab": "bun run --filter=@real-time-collab-canvas/collab-server dev",
+    "dev:asset": "bun run --filter=@real-time-collab-canvas/asset-service dev",
     "build": "bun run --workspaces build",
     "lint": "bun run --workspaces lint",
     "test": "bun run --workspaces test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "docker:up": "docker compose -f infra/docker/docker-compose.yml up --build",
+    "docker:down": "docker compose -f infra/docker/docker-compose.yml down",
+    "docker:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
+    "docker:migrate": "docker compose -f infra/docker/docker-compose.yml run --rm db-migrate"
   },
   "devDependencies": {
     "prettier": "^3.4.2",
