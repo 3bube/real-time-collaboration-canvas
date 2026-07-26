@@ -144,24 +144,57 @@
   color: #1a1c20;
 }
 
-/* Presence cursor colors */
+/* Presence cursor colors — the full 8-color palette from docs/ui-brief.md's
+   "PRESENCE PALETTE" line. Hex values must stay in sync by hand with
+   PRESENCE_COLOR_HEX in lib/constants.ts (that map is for callers coloring
+   non-DOM things, e.g. a Konva stroke, that can't reach these classes). */
 .cursor-coral {
-  color: #ff7b72;
+  color: #ff6b6b;
 }
 .bg-coral {
-  background-color: #ff7b72;
+  background-color: #ff6b6b;
+}
+.cursor-amber {
+  color: #ffb020;
+}
+.bg-amber {
+  background-color: #ffb020;
 }
 .cursor-teal {
-  color: #00c4b6;
+  color: #17b6a7;
 }
 .bg-teal {
-  background-color: #00c4b6;
+  background-color: #17b6a7;
+}
+.cursor-violet {
+  color: #7c5cfc;
+}
+.bg-violet {
+  background-color: #7c5cfc;
+}
+.cursor-rose {
+  color: #f04f88;
+}
+.bg-rose {
+  background-color: #f04f88;
+}
+.cursor-lime {
+  color: #7bc62d;
+}
+.bg-lime {
+  background-color: #7bc62d;
 }
 .cursor-sky {
-  color: #3b82f6;
+  color: #3b9eff;
 }
 .bg-sky {
-  background-color: #3b82f6;
+  background-color: #3b9eff;
+}
+.cursor-grape {
+  color: #9b5de5;
+}
+.bg-grape {
+  background-color: #9b5de5;
 }
 
 /* Selection halo */
@@ -177,6 +210,111 @@
 }
 .dark .grid-bg-dotted {
   background-image: radial-gradient(circle, var(--color-on-surface-variant) 1px, transparent 1px);
+}
+
+/* Box loader (components/ui/box-loader.tsx) — an isometric 4-box flip
+   animation. --size controls the whole loader's scale; the four box-N
+   selectors stagger each box's animation-delay so they chase each other
+   around the square instead of moving in lockstep. */
+.boxes {
+  --size: 32px;
+  --duration: 800ms;
+  height: calc(var(--size) * 2);
+  width: calc(var(--size) * 3);
+  position: relative;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  margin-top: calc(var(--size) * 1.5);
+  transform: rotateX(60deg) rotateZ(45deg) rotateY(0deg) translateZ(0px);
+}
+.boxes .box {
+  width: var(--size);
+  height: var(--size);
+  top: 0;
+  left: 0;
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.boxes .box-1 {
+  transform: translate(100%, 0);
+  animation: box1 var(--duration) linear infinite;
+}
+.boxes .box-2 {
+  transform: translate(0, 100%);
+  animation: box2 var(--duration) linear infinite;
+}
+.boxes .box-3 {
+  transform: translate(100%, 100%);
+  animation: box3 var(--duration) linear infinite;
+}
+.boxes .box-4 {
+  transform: translate(200%, 0);
+  animation: box4 var(--duration) linear infinite;
+}
+.boxes .face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.boxes .face-front {
+  background-color: var(--color-primary-container);
+  transform: translateZ(calc(var(--size) / 2));
+}
+.boxes .face-back {
+  background-color: var(--color-primary-container);
+  opacity: 0.3;
+  transform: rotateY(180deg) translateZ(calc(var(--size) / 2));
+}
+.boxes .face-right {
+  background-color: var(--color-primary-container);
+  opacity: 0.6;
+  transform: rotateY(90deg) translateZ(calc(var(--size) / 2));
+}
+.boxes .face-top {
+  background-color: var(--color-primary-container);
+  opacity: 0.9;
+  transform: rotateX(90deg) translateZ(calc(var(--size) / 2));
+}
+
+@keyframes box1 {
+  0%,
+  50% {
+    transform: translate(100%, 0);
+  }
+  100% {
+    transform: translate(200%, 0);
+  }
+}
+@keyframes box2 {
+  0% {
+    transform: translate(0, 100%);
+  }
+  50% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(100%, 0);
+  }
+}
+@keyframes box3 {
+  0%,
+  50% {
+    transform: translate(100%, 100%);
+  }
+  100% {
+    transform: translate(0, 100%);
+  }
+}
+@keyframes box4 {
+  0% {
+    transform: translate(200%, 0);
+  }
+  50% {
+    transform: translate(200%, 100%);
+  }
+  100% {
+    transform: translate(100%, 100%);
+  }
 }
 
 @theme inline {
@@ -199,6 +337,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -238,6 +377,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -273,6 +413,7 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
