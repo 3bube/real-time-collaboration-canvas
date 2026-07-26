@@ -5,6 +5,7 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().default(3001),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   AUTH_SERVICE_URL: z.string().url().default('http://localhost:3010'),
+  ROOM_SERVICE_URL: z.string().url().default('http://localhost:3011'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
 });
 

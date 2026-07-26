@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import { env } from './lib/env';
 import { logger } from './lib/logger';
 import { authRouter } from './routes/auth';
+import { roomsProxyRouter } from './routes/rooms';
 import { usersRouter } from './routes/users';
 import { errorHandler } from './middleware/error';
 
@@ -14,6 +15,7 @@ app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'api-gateway
 // streams the raw request body to the upstream, and a body-parser upstream of
 // it would already have consumed that stream.
 app.use(authRouter);
+app.use(roomsProxyRouter);
 
 app.use(express.json());
 app.use(usersRouter);
