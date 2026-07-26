@@ -1,5 +1,8 @@
 import 'express-async-errors';
 import express, { type Express } from 'express';
+import swaggerUi from 'swagger-ui-express';
+import swaggerJsdoc from 'swagger-jsdoc';
+import { swaggerConfig } from './swagger';
 import { env } from './lib/env';
 import { logger } from './lib/logger';
 import { authRouter } from './routes/auth';
@@ -18,6 +21,11 @@ app.use(authRouter);
 app.use(roomsProxyRouter);
 
 app.use(express.json());
+
+// ── Swagger documentation ───────────────────────────────────────────────────
+const swaggerSpec = swaggerJsdoc(swaggerConfig);
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 app.use(usersRouter);
 
 app.use(errorHandler);
