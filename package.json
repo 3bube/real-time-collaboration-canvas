@@ -14,6 +14,7 @@
     "dev:web": "bun run --filter=web dev",
     "dev:auth": "bun run --filter=@real-time-collab-canvas/auth-service dev",
     "dev:gateway": "bun run --filter=@real-time-collab-canvas/api-gateway dev",
+    "dev:room": "bun run --filter=@real-time-collab-canvas/room-service dev",
     "dev:collab": "bun run --filter=@real-time-collab-canvas/collab-server dev",
     "build": "bun run --workspaces build",
     "lint": "bun run --workspaces lint",
