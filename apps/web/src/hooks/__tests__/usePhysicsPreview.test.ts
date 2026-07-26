@@ -64,6 +64,17 @@ describe("usePhysicsPreview", () => {
     expect(mockUpdateDragPosition).toHaveBeenCalledWith("preview-shape", expect.any(Object));
   });
 
+  it("updates the dragged object's own rendered position every frame while carrying, not just on release", () => {
+    const { result } = renderHook(() => usePhysicsPreview());
+    const originalX = result.current.objects.find((object) => object.id === "preview-shape")!.transform.x;
+
+    act(() => jest.advanceTimersByTime(3000)); // long enough to grab
+    act(() => jest.advanceTimersByTime(200)); // a few more frames, still carrying (not yet released)
+
+    const carryingX = result.current.objects.find((object) => object.id === "preview-shape")!.transform.x;
+    expect(carryingX).not.toBeCloseTo(originalX, 0);
+  });
+
   it("releases the object once it reaches the drop point, then moves on to the next object", () => {
     const { result } = renderHook(() => usePhysicsPreview());
 

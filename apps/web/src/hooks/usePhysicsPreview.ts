@@ -140,6 +140,19 @@ export function usePhysicsPreview(): UsePhysicsPreviewResult {
           updateDragPosition(step.objectId, topLeftFromCenter(nextSarah, targetObject));
         }
 
+        // usePhysicsMode deliberately excludes the actively-dragged object
+        // from onLiveTransform — in the real app a live drag already gets
+        // its on-screen position from Konva's own native pointer-drag, so
+        // physics doesn't need to also push one. This preview has no real
+        // pointer drag, so nothing else updates the object's rendered
+        // position while Sarah carries it; this hook has to own that "live
+        // visual position while dragging" job itself, every frame, or the
+        // object just sits frozen until release.
+        if (phaseRef.current === "carrying") {
+          const topLeft = topLeftFromCenter(nextSarah, targetObject);
+          updateObject(step.objectId, (object) => ({ ...object, transform: { ...object.transform, x: topLeft.x, y: topLeft.y } }));
+        }
+
         setSarahPoint(nextSarah);
       }
 
@@ -148,7 +161,7 @@ export function usePhysicsPreview(): UsePhysicsPreviewResult {
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [beginDrag, updateDragPosition, endDrag]);
+  }, [beginDrag, updateDragPosition, endDrag, updateObject]);
 
   return { objects, draggingObjectId, sarahPoint, alexPoint };
 }
