@@ -4,6 +4,9 @@ import { usePhysicsPreview } from "../usePhysicsPreview";
 const mockBeginDrag = jest.fn();
 const mockUpdateDragPosition = jest.fn();
 const mockEndDrag = jest.fn();
+const mockStartFieldMode = jest.fn();
+const mockUpdateFieldOrigin = jest.fn();
+const mockStopFieldMode = jest.fn();
 
 // usePhysicsMode's own orchestration (start/stop lifecycle, drag springs,
 // settle detection) is already covered by usePhysicsMode.test.ts against a
@@ -17,9 +20,9 @@ jest.mock("../usePhysicsMode", () => ({
     beginDrag: mockBeginDrag,
     updateDragPosition: mockUpdateDragPosition,
     endDrag: mockEndDrag,
-    startFieldMode: jest.fn(),
-    updateFieldOrigin: jest.fn(),
-    stopFieldMode: jest.fn(),
+    startFieldMode: mockStartFieldMode,
+    updateFieldOrigin: mockUpdateFieldOrigin,
+    stopFieldMode: mockStopFieldMode,
   }),
 }));
 
@@ -27,6 +30,9 @@ beforeEach(() => {
   mockBeginDrag.mockClear();
   mockUpdateDragPosition.mockClear();
   mockEndDrag.mockClear();
+  mockStartFieldMode.mockClear();
+  mockUpdateFieldOrigin.mockClear();
+  mockStopFieldMode.mockClear();
   jest.useFakeTimers();
 });
 
@@ -86,5 +92,31 @@ describe("usePhysicsPreview", () => {
 
     expect(mockEndDrag).toHaveBeenCalledWith("preview-shape", expect.any(Object));
     expect(result.current.draggingObjectId).not.toBe("preview-shape");
+  });
+
+  describe("user field (visitor's hover-attract)", () => {
+    it("starts attract field mode via startUserField", () => {
+      const { result } = renderHook(() => usePhysicsPreview());
+
+      act(() => result.current.startUserField());
+
+      expect(mockStartFieldMode).toHaveBeenCalledWith("attract");
+    });
+
+    it("forwards the origin via updateUserFieldOrigin", () => {
+      const { result } = renderHook(() => usePhysicsPreview());
+
+      act(() => result.current.updateUserFieldOrigin({ x: 100, y: 50 }));
+
+      expect(mockUpdateFieldOrigin).toHaveBeenCalledWith({ x: 100, y: 50 });
+    });
+
+    it("stops field mode via stopUserField", () => {
+      const { result } = renderHook(() => usePhysicsPreview());
+
+      act(() => result.current.stopUserField());
+
+      expect(mockStopFieldMode).toHaveBeenCalled();
+    });
   });
 });

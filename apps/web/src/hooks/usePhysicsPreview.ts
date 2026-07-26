@@ -49,6 +49,14 @@ interface UsePhysicsPreviewResult {
   draggingObjectId: string | null;
   sarahPoint: Point;
   alexPoint: Point;
+  // The visitor's own cursor as a live attract-force origin — the "magnet"
+  // tool's mechanism, unused elsewhere in this preview (Sarah drives objects
+  // via drag constraints, not a field), so there's nothing for this to
+  // conflict with. Call startUserField once on hover-enter, updateUserFieldOrigin
+  // on every mouse move while hovering, stopUserField on hover-leave.
+  startUserField: () => void;
+  updateUserFieldOrigin: (origin: Point) => void;
+  stopUserField: () => void;
 }
 
 function centerOf(object: CanvasObject): Point {
@@ -97,7 +105,11 @@ export function usePhysicsPreview(): UsePhysicsPreviewResult {
   }, []);
 
   const physics = usePhysicsMode(objects, updateObject, { onLiveTransform });
-  const { beginDrag, updateDragPosition, endDrag } = physics;
+  const { beginDrag, updateDragPosition, endDrag, startFieldMode, updateFieldOrigin, stopFieldMode } = physics;
+
+  const startUserField = useCallback(() => startFieldMode("attract"), [startFieldMode]);
+  const updateUserFieldOrigin = useCallback((origin: Point) => updateFieldOrigin(origin), [updateFieldOrigin]);
+  const stopUserField = useCallback(() => stopFieldMode(), [stopFieldMode]);
 
   useEffect(() => {
     let frameId: number;
@@ -163,5 +175,5 @@ export function usePhysicsPreview(): UsePhysicsPreviewResult {
     return () => cancelAnimationFrame(frameId);
   }, [beginDrag, updateDragPosition, endDrag, updateObject]);
 
-  return { objects, draggingObjectId, sarahPoint, alexPoint };
+  return { objects, draggingObjectId, sarahPoint, alexPoint, startUserField, updateUserFieldOrigin, stopUserField };
 }
