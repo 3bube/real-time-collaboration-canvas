@@ -32,6 +32,7 @@ import { createCanvasObject, createImageObject, createAudioObject, type Placeabl
 import { getFilenameFromUrl } from "@/lib/get-filename-from-url";
 import { formatDuration } from "@/lib/format-duration";
 import { getStickyColorBackground, getStickyColorName, STICKY_NOTE_COLORS } from "@/lib/sticky-colors";
+import { LOCAL_USER_AVATAR_URL } from "@/lib/constants";
 
 // react-konva touches window/canvas APIs that don't exist during SSR, so the
 // Stage-owning component must never render on the server. Shows the box
@@ -73,8 +74,7 @@ const MOCK_COLLABORATORS = [
 const LOCAL_USER = {
   id: LOCAL_USER_ID,
   name: "3bube",
-  avatarUrl:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuCC5x7ObK7NkiWwHGBWlvzWVUC6ozkdHmFnjIe4WdxRZ8Jx0kKLvZPGIHfcv3ZTSrYWCH81z74x6-WLsrs62WAIoIe5Q5OphP09QMVisvMi1b2HXvoeDzUbfA3_IZgBpC57C7YqDDvFEmXwDSnhjZBuVvad5k41v5oaEXSbwCyfqOzvVAl6_ziPiHJ8L_HudRodBnZ53aV7BpAcGZljPyUtAvjdWBW99wH0AYKdpSWzE_ZhRfkILUEL7wZDNJdYNRJSDP2dfSToX7Ii",
+  avatarUrl: LOCAL_USER_AVATAR_URL,
   alt: "Your avatar",
 };
 
