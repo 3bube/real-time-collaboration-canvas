@@ -1,10 +1,9 @@
 import { Router, type Router as RouterType } from 'express';
-import { z } from 'zod';
 import { nanoid } from 'nanoid';
-import { CreateRoomInputSchema } from '@real-time-collab-canvas/shared-types';
 import { ApiResponse } from '@real-time-collab-canvas/api-response';
 import { prisma } from '../lib/db';
 import { requireAuth } from '../middleware/auth';
+import { CreateRoomSchema, UpdateRoomSchema } from '../schemas/room';
 
 export const roomsRouter: RouterType = Router();
 
@@ -57,7 +56,7 @@ roomsRouter.use(requireAuth);
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 roomsRouter.post('/rooms', async (req, res) => {
-  const { name } = CreateRoomInputSchema.parse(req.body);
+  const { name } = CreateRoomSchema.parse(req.body);
   const user = req.user!;
 
   await prisma.user.upsert({
@@ -174,8 +173,6 @@ roomsRouter.get('/rooms/:id', async (req, res) => {
   ApiResponse.success(res, { data: { room } });
 });
 
-const UpdateRoomInputSchema = z.object({ name: z.string().min(1) });
-
 /**
  * @swagger
  * /rooms/{id}:
@@ -242,7 +239,7 @@ const UpdateRoomInputSchema = z.object({ name: z.string().min(1) });
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 roomsRouter.patch('/rooms/:id', async (req, res) => {
-  const { name } = UpdateRoomInputSchema.parse(req.body);
+  const { name } = UpdateRoomSchema.parse(req.body);
   const user = req.user!;
 
   const membership = await prisma.roomMember.findUnique({

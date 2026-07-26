@@ -1,8 +1,8 @@
 import { Router, type Router as RouterType } from 'express';
-import { z } from 'zod';
 import { ApiResponse } from '@real-time-collab-canvas/api-response';
 import { prisma } from '../lib/db';
 import { requireAuth } from '../middleware/auth';
+import { AddMemberSchema } from '../schemas/member';
 
 export const membersRouter: RouterType = Router();
 
@@ -64,11 +64,6 @@ membersRouter.get('/rooms/:id/members', async (req, res) => {
 
   const members = await prisma.roomMember.findMany({ where: { roomId: req.params.id } });
   ApiResponse.success(res, { data: { members } });
-});
-
-const AddMemberInputSchema = z.object({
-  userId: z.string().min(1),
-  role: z.enum(['owner', 'member']),
 });
 
 /**
@@ -141,7 +136,7 @@ const AddMemberInputSchema = z.object({
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 membersRouter.post('/rooms/:id/members', async (req, res) => {
-  const { userId, role } = AddMemberInputSchema.parse(req.body);
+  const { userId, role } = AddMemberSchema.parse(req.body);
   const user = req.user!;
 
   const requesterMembership = await prisma.roomMember.findUnique({

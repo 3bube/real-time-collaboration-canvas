@@ -1,10 +1,10 @@
 import { Router, type Router as RouterType } from 'express';
-import { z } from 'zod';
 import { nanoid } from 'nanoid';
 import { ApiResponse } from '@real-time-collab-canvas/api-response';
 import { prisma } from '../lib/db';
 import { requireAuth } from '../middleware/auth';
 import { env } from '../lib/env';
+import { JoinRoomSchema } from '../schemas/invite';
 
 export const inviteRouter: RouterType = Router();
 
@@ -79,8 +79,6 @@ inviteRouter.post('/rooms/:id/invite', async (req, res) => {
   ApiResponse.success(res, { statusCode: 201, message: 'Invite link created', data: { inviteLink } });
 });
 
-const JoinRoomInputSchema = z.object({ inviteToken: z.string().min(1) });
-
 /**
  * @swagger
  * /rooms/join:
@@ -134,7 +132,7 @@ const JoinRoomInputSchema = z.object({ inviteToken: z.string().min(1) });
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 inviteRouter.post('/rooms/join', async (req, res) => {
-  const { inviteToken } = JoinRoomInputSchema.parse(req.body);
+  const { inviteToken } = JoinRoomSchema.parse(req.body);
   const user = req.user!;
 
   const invite = await prisma.inviteToken.findUnique({ where: { token: inviteToken } });
