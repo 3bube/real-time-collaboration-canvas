@@ -101,22 +101,4 @@ export const MOCK_BOARDS: BoardSummary[] = [
     collaborators: [{ id: "u5", name: "Jordan Lee", initials: "J", color: "amber" }],
   },
 ];
-
-interface SideNavItem {
-  id: string;
-  label: string;
-  icon: string;
-}
-
-// The dashboard's own sidebar sections — distinct from the room's
-// LayersPanel (Layers/Assets tabs scoped to one board's canvas). "Layers"
-// here means "all my boards" (the default/active view), matching the
-// Stitch mockup's copy.
-export const SIDE_NAV_ITEMS: SideNavItem[] = [
-  { id: "layers", label: "Layers", icon: "layers" },
-  { id: "assets", label: "Assets", icon: "category" },
-  { id: "recent", label: "Recent", icon: "schedule" },
-  { id: "drafts", label: "Drafts", icon: "draft" },
-  { id: "team", label: "Team Workspace", icon: "group_work" },
-];
  
