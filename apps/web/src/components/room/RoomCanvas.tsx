@@ -37,11 +37,12 @@ import {
 } from './constants';
 import { useViewport } from '@/hooks/useViewport';
 import { useCanvasObjects } from '@/hooks/useCanvasObjects';
+import { useYjsSession } from '@/hooks/useYjsSession';
+import { usePresence } from '@/hooks/usePresence';
 import { useSessionHistory } from '@/hooks/useSessionHistory';
 import { useDeleteObjectShortcut } from '@/hooks/useDeleteObjectShortcut';
 import { useAudioRecorder } from '@/hooks/useAudioRecorder';
 import { usePhysicsMode } from '@/hooks/usePhysicsMode';
-import { useMockUserPresence } from '@/hooks/useMockUserPresence';
 import TimeTravelOverlay from './TimeTravelOverlay';
 import {
   createCanvasObject,
@@ -57,6 +58,8 @@ import {
   STICKY_NOTE_COLORS,
 } from '@/lib/sticky-colors';
 import { LOCAL_USER_AVATAR_URL } from '@/lib/constants';
+import type { PresenceColorName } from '@/lib/types';
+import type { YjsRoomSession } from '@/lib/yjs-provider';
 
 // react-konva touches window/canvas APIs that don't exist during SSR, so the
 // Stage-owning component must never render on the server. Loading and fade-in
@@ -155,6 +158,38 @@ export default function RoomCanvas({
   currentUserColor,
   backendToken,
 }: RoomCanvasProps) {
+  const yjsSession = useYjsSession(roomId, backendToken);
+
+  if (!yjsSession) {
+    return null;
+  }
+
+  return (
+    <RoomCanvasContent
+      roomId={roomId}
+      currentUserId={currentUserId}
+      currentUsername={currentUsername}
+      currentUserColor={currentUserColor}
+      yjsSession={yjsSession}
+    />
+  );
+}
+
+interface RoomCanvasContentProps {
+  roomId: string;
+  currentUserId: string;
+  currentUsername: string;
+  currentUserColor: string;
+  yjsSession: YjsRoomSession;
+}
+
+function RoomCanvasContent({
+  roomId,
+  currentUserId,
+  currentUsername,
+  currentUserColor,
+  yjsSession,
+}: RoomCanvasContentProps) {
   const currentUser = {
     id: currentUserId,
     name: currentUsername,
@@ -223,7 +258,7 @@ export default function RoomCanvas({
     removeObject,
     selectObject,
     importObjects,
-  } = useCanvasObjects();
+  } = useCanvasObjects(yjsSession);
 
   // ── Session history (Time Travel) ─────────────────────────────────────────
   const { historyRef, recordAdd, recordUpdate, recordRemove, recordLiveFrame, clearHistory } = useSessionHistory();
@@ -279,7 +314,11 @@ export default function RoomCanvas({
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
   const recorder = useAudioRecorder();
 
-  const userPresence = useMockUserPresence(MOCK_COLLABORATORS);
+  const { presentUsers, updateLocalCursor } = usePresence(yjsSession, {
+    id: currentUserId,
+    username: currentUsername,
+    color: currentUserColor as PresenceColorName,
+  });
 
   // CanvasStage owns the actual Konva nodes, so it's the one that registers
   // the function that mutates them directly each physics frame (bypassing
@@ -761,7 +800,10 @@ export default function RoomCanvas({
           onPan={pan}
           onZoom={zoomAt}
           onResize={setSize}
-          onPointerMove={setPointerWorldPos}
+          onPointerMove={(point) => {
+            setPointerWorldPos(point);
+            updateLocalCursor(point);
+          }}
           onBeginDragObject={physics.beginDrag}
           onDragObjectPositionChange={physics.updateDragPosition}
           onEndDragObject={physics.endDrag}
@@ -793,7 +835,7 @@ export default function RoomCanvas({
       {!isTimeTravelling && <Toolbar activeTool={activeTool} onSelectTool={handleSelectTool} />}
       {!isTimeTravelling && <MobileToolbar activeTool={activeTool} onSelectTool={handleSelectTool} />}
       <Hud x={Math.round(pointerWorldPos.x)} y={Math.round(pointerWorldPos.y)} />
-      <Minimap objects={isTimeTravelling ? replayObjects : objects} viewport={viewport} users={userPresence} />
+      <Minimap objects={isTimeTravelling ? replayObjects : objects} viewport={viewport} users={presentUsers} />
       {isTimeTravelling && (
         <TimeTravelOverlay
           history={historyRef.current}
